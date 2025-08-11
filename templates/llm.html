@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}LLM · Examen Machine Learning{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3">LLM (Génération de texte - Modèle Bigramme)</h2>
+
+  <div class="alert alert-secondary glass-card border-0">
+    <div class="d-flex align-items-start gap-3">
+      <i class="bi bi-info-circle fs-4"></i>
+      <div>
+        <strong>À propos du modèle</strong><br/>
+        Cette démo implémente un très petit modèle de langage par <em>bigrams</em> (paires de caractères). Il apprend des probabilités de transition caractère‑à‑caractère
+        à partir d'un mini corpus, puis génère du texte à partir d'un prompt. Les paramètres <em>Max tokens</em> contrôlent la longueur, et la <em>Température</em> contrôle
+        l'aléatoire (plus élevé = plus créatif).
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-6">
+      <div class="card glass-card p-4">
+        <form method="post" class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Prompt</label>
+            <textarea name="prompt" class="form-control" rows="6" placeholder="Ex: machine learning ...">{{ prompt or '' }}</textarea>
+            <div class="form-text">Entrez un début de texte. Le modèle complétera en se basant sur les probabilités de transitions apprises.</div>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Max tokens</label>
+            <input name="max_tokens" type="number" min="10" max="500" value="{{ max_tokens }}" class="form-control" />
+            <div class="form-text">Nombre maximal de caractères à générer (hors prompt).</div>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Température</label>
+            <input name="temperature" type="number" step="0.05" min="0.1" max="2" value="{{ temperature }}" class="form-control" />
+            <div class="form-text">Plus la température est élevée, plus les choix de caractères sont variés.</div>
+          </div>
+          <div class="col-12 d-flex justify-content-end">
+            <button class="btn btn-secondary"><i class="bi bi-braces"></i> Générer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card glass-card p-4">
+        <h5 class="mb-3">Sortie</h5>
+        {% if output %}
+          <pre class="mb-0" style="white-space: pre-wrap;">{{ output }}</pre>
+          <div class="form-text mt-2">Le texte généré est non déterministe et peut varier d'une exécution à l'autre.</div>
+        {% else %}
+          <div class="alert alert-info">Entrez un prompt et cliquez sur Générer.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

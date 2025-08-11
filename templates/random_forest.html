@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Random Forest · Examen Machine Learning{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3">Random Forest (Iris)</h2>
+
+  <div class="alert alert-secondary glass-card border-0">
+    <div class="d-flex align-items-start gap-3">
+      <i class="bi bi-info-circle fs-4"></i>
+      <div>
+        <strong>À propos du modèle</strong><br/>
+        Ce modèle <em>Random Forest</em> est entraîné sur le célèbre jeu de données <em>Iris</em>. Il prédit l'espèce de fleur (Setosa, Versicolor, Virginica)
+        à partir de quatre mesures en centimètres: longueur/largeur du sépale et longueur/largeur du pétale. La sortie inclut la classe prédite et les probabilités associées.
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-6">
+      <div class="card glass-card p-4">
+        <form method="post" class="row g-3">
+          <div class="col-6">
+            <label class="form-label">Sepal length (cm)</label>
+            <input required name="sepal_length" type="number" step="0.01" class="form-control" placeholder="5.1" />
+            <div class="form-text">Longueur du sépale, typiquement entre 4.0 et 8.0 cm.</div>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Sepal width (cm)</label>
+            <input required name="sepal_width" type="number" step="0.01" class="form-control" placeholder="3.5" />
+            <div class="form-text">Largeur du sépale, typiquement entre 2.0 et 4.5 cm.</div>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Petal length (cm)</label>
+            <input required name="petal_length" type="number" step="0.01" class="form-control" placeholder="1.4" />
+            <div class="form-text">Longueur du pétale, typiquement entre 1.0 et 7.0 cm.</div>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Petal width (cm)</label>
+            <input required name="petal_width" type="number" step="0.01" class="form-control" placeholder="0.2" />
+            <div class="form-text">Largeur du pétale, typiquement entre 0.1 et 2.5 cm.</div>
+          </div>
+          <div class="col-12 d-flex justify-content-end">
+            <button class="btn btn-primary"><i class="bi bi-magic"></i> Prédire</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card glass-card p-4">
+        <h5 class="mb-3">Résultat</h5>
+        {% if prediction %}
+          <div class="alert alert-success">Classe prédite: <strong>{{ prediction }}</strong></div>
+        {% else %}
+          <div class="alert alert-info">Entrez des valeurs et cliquez sur Prédire.</div>
+        {% endif %}
+        {% if probabilities %}
+          <canvas id="rfChart" height="220"></canvas>
+          <div class="form-text mt-2">Le graphique montre la probabilité estimée pour chaque espèce.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if probabilities %}
+<script>
+  const rfLabels = {{ probabilities.keys()|list|tojson }};
+  const rfData = {{ probabilities.values()|list|tojson }};
+  const ctx = document.getElementById('rfChart');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: rfLabels,
+      datasets: [{
+        data: rfData,
+        backgroundColor: ['#6f42c1', '#0d6efd', '#20c997'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}
+

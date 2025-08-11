@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}NLP · Examen Machine Learning{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3">NLP (Classification de texte)</h2>
+
+  <div class="alert alert-secondary glass-card border-0">
+    <div class="d-flex align-items-start gap-3">
+      <i class="bi bi-info-circle fs-4"></i>
+      <div>
+        <strong>À propos du modèle</strong><br/>
+        Ce modèle illustre une <em>classification de sentiments</em> simplifiée: il prédit si un texte est plutôt positif ou négatif.
+        Il utilise un pipeline TF‑IDF + régression logistique pour convertir le texte en vecteurs et estimer une probabilité par classe.
+        Entrez un texte court (phrase ou paragraphe) et consultez le label prédit ainsi que les probabilités.
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-6">
+      <div class="card glass-card p-4">
+        <form method="post" class="row g-3">
+          <div class="col-12">
+            <label class="form-label">Texte</label>
+            <textarea required name="text" class="form-control" rows="6" placeholder="Ex: J'aime ce cours de machine learning, c'est génial !">{{ text or '' }}</textarea>
+            <div class="form-text">Saisissez une ou plusieurs phrases en français ou anglais. Évitez les textes vides.</div>
+          </div>
+          <div class="col-12 d-flex justify-content-end">
+            <button class="btn btn-primary"><i class="bi bi-lightning"></i> Analyser</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card glass-card p-4">
+        <h5 class="mb-3">Résultat</h5>
+        {% if predicted_label %}
+          <div class="alert alert-success">Label prédit: <strong>{{ predicted_label }}</strong></div>
+        {% else %}
+          <div class="alert alert-info">Entrez un texte et cliquez sur Analyser.</div>
+        {% endif %}
+        {% if proba_map %}
+          <canvas id="nlpChart" height="220"></canvas>
+          <div class="form-text mt-2">Le graphique présente la probabilité estimée pour chaque classe.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if proba_map %}
+<script>
+  const nlpLabels = {{ proba_map.keys()|list|tojson }};
+  const nlpData = {{ proba_map.values()|list|tojson }};
+  const nlpCtx = document.getElementById('nlpChart');
+  new Chart(nlpCtx, {
+    type: 'bar',
+    data: {
+      labels: nlpLabels,
+      datasets: [{
+        label: 'Probabilité',
+        data: nlpData,
+        backgroundColor: ['#198754', '#dc3545'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      scales: { y: { beginAtZero: true, max: 1 } },
+      plugins: { legend: { display: false } }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}
+
